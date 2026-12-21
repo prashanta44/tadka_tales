@@ -66,7 +66,15 @@ Money is stored as integer paise everywhere.
 
 ## Motion and accessibility
 
-- GSAP runs through `@gsap/react` (`useGSAP`, scoped and cleaned up). ScrollTrigger is used only for the ingredient story on large screens, and only when motion is allowed.
+- GSAP runs through `@gsap/react` (`useGSAP`, scoped and cleaned up). Plugins are registered once in `src/components/motion/gsap.ts`: ScrollTrigger, SplitText, Flip and DrawSVG.
+- Home page scenes, all scrubbed so they reverse naturally:
+  - the hero's entrance and its hand-off to the next section;
+  - the signature-dish reel, pinned and scrolled sideways on large screens, a swipeable row elsewhere;
+  - the masala-dosa sequence, pinned on large screens, scrubbed without a pin below 1024 px;
+  - opt-in section effects set with data attributes and run by `motion/home-motion.tsx`: `data-curtain`, `data-speed`, `data-aperture`, `data-read`, `data-deal`, `data-route` and `data-roll`.
+- Below-the-fold scenes are built only as they come within half a screen of the viewport (`whenNear`), in idle time. Endless loops (hero garnish, plate orbit, steam) are compositor animations on `translate`, `rotate` and `opacity`, and pause while the hero is off screen. This keeps the first tap after load fast.
+- Interactions: fly-to-cart (the drawer opens as the dish lands), the product sheet morphing out of the dish that opened it, Flip-animated menu filtering, a shared-element `<ViewTransition>` from menu row to dish page, animated cart lines, magnetic buttons and a cursor label on fine pointers, and the mascot reacting to the pointer and to adds.
+- All dish names, prices, ingredients and images in these scenes come from product data and CMS blocks; nothing is hard-coded.
 - With reduced motion, the page shows its final state, and the ingredient story becomes a "Take it apart" toggle.
 - An inline script with a nonce adds `.motion` before first paint. A CSS fallback reveals content after 1.6 s if JavaScript fails.
 - Calls to action are never hidden behind an animation.

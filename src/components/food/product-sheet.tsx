@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Minus, Plus, X } from "lucide-react";
 import { cart } from "@/components/cart/cart-store";
+import { gsap, reducedMotion } from "@/components/motion/gsap";
+import { flyToCart } from "@/components/motion/fly-to-cart";
 import { formatPaise } from "@/lib/money";
 import type { ProductWithModifiers } from "@/types/domain";
 import { DietMark, DishImage, SpiceMeter } from "./dish-image";
@@ -11,6 +13,8 @@ interface OpenArgs {
   product: ProductWithModifiers;
   editId?: string;
   initial?: { optionIds: string[]; quantity: number; notes?: string };
+  /** Where the dish picture was on screen, so the sheet's picture can grow out of it. */
+  from?: DOMRect;
 }
 
 const Ctx = createContext<{ open: (a: OpenArgs) => void; openById: (productId: string, edit?: OpenArgs["initial"] & { editId: string }) => Promise<void> } | null>(null);
@@ -47,8 +51,10 @@ export function ProductSheetProvider({ children }: { children: ReactNode }) {
   );
 }
 
-function ProductSheet({ product, editId, initial, onClose }: OpenArgs & { onClose: () => void }) {
+function ProductSheet({ product, editId, initial, from, onClose }: OpenArgs & { onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const art = useRef<HTMLDivElement>(null);
+  const morph = Boolean(from) && !reducedMotion();
   const titleId = useId();
   const [selected, setSelected] = useState<string[]>(initial?.optionIds ?? defaults(product));
   const [quantity, setQuantity] = useState(initial?.quantity ?? 1);
@@ -60,9 +66,33 @@ function ProductSheet({ product, editId, initial, onClose }: OpenArgs & { onClos
     if (!d) return;
     d.showModal();
     document.body.style.overflow = "hidden";
+    // Shared-element entrance: the dish flies from the tile that was tapped into the sheet,
+    // the panel rises behind it and the details settle in one after another.
+    let tl: gsap.core.Timeline | undefined;
+    if (morph && from && art.current) {
+      const t = art.current.getBoundingClientRect();
+      tl = gsap
+        .timeline({ defaults: { ease: "expo.out" } })
+        .from(d, { yPercent: 8, opacity: 0, duration: 0.45, ease: "power3.out" }, 0)
+        .from(
+          art.current,
+          {
+            x: from.left + from.width / 2 - (t.left + t.width / 2),
+            y: from.top + from.height / 2 - (t.top + t.height / 2),
+            scale: from.width / t.width,
+            rotate: -50,
+            duration: 0.8,
+          },
+          0,
+        )
+        .from(d.querySelectorAll(".sheet-stagger > *"), { y: 24, opacity: 0, duration: 0.6, stagger: 0.04 }, 0.12);
+    }
     return () => {
+      tl?.kill();
       document.body.style.overflow = "";
     };
+    // Runs once per sheet; the provider remounts the sheet for each product.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const unit = product.price_paise + product.modifier_groups.flatMap((g) => g.options).filter((o) => selected.includes(o.id)).reduce((s, o) => s + o.price_paise, 0);
@@ -99,7 +129,10 @@ function ProductSheet({ product, editId, initial, onClose }: OpenArgs & { onClos
       slug: product.slug,
     };
     if (editId) cart.replace(editId, input, display);
-    else cart.add(input, display);
+    else {
+      const flew = flyToCart(art.current?.querySelector("[data-dish-img]") ?? null, cart.open);
+      cart.add(input, display, !flew);
+    }
     ref.current?.close();
   }
 
@@ -111,11 +144,13 @@ function ProductSheet({ product, editId, initial, onClose }: OpenArgs & { onClos
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && ref.current?.close()}
-      className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-hidden rounded-t-[2rem] border-2 border-b-0 border-charcoal bg-cream p-0 text-charcoal backdrop:bg-charcoal/60 md:m-auto md:max-h-[88dvh] md:max-w-3xl md:rounded-[2rem] md:border-b-2 open:animate-[sheet-in_320ms_cubic-bezier(0.25,1,0.5,1)]"
+      className={`m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-hidden rounded-t-[2rem] border-2 border-b-0 border-charcoal bg-cream p-0 text-charcoal backdrop:bg-charcoal/60 md:m-auto md:max-h-[88dvh] md:max-w-3xl md:rounded-[2rem] md:border-b-2 ${morph ? "" : "open:animate-[sheet-in_320ms_cubic-bezier(0.25,1,0.5,1)]"}`}
     >
       <div className="flex max-h-[92dvh] flex-col md:max-h-[88dvh] md:flex-row">
         <div className="relative flex shrink-0 items-center justify-center bg-turmeric p-6 md:w-[44%] md:p-8">
-          <DishImage imageUrl={product.image_url} art={product.art} alt={product.image_alt || product.name} className="aspect-square w-40 md:w-full" sizes="(max-width: 768px) 60vw, 360px" />
+          <div ref={art} className="aspect-square w-40 will-change-transform md:w-full">
+            <DishImage imageUrl={product.image_url} art={product.art} alt={product.image_alt || product.name} className="h-full w-full" sizes="(max-width: 768px) 60vw, 360px" />
+          </div>
           <button
             type="button"
             onClick={() => ref.current?.close()}
@@ -126,7 +161,7 @@ function ProductSheet({ product, editId, initial, onClose }: OpenArgs & { onClos
           </button>
         </div>
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4 pt-5 md:px-7 md:pt-7">
+          <div className="sheet-stagger min-h-0 flex-1 overflow-y-auto px-5 pb-4 pt-5 md:px-7 md:pt-7">
             <div className="flex items-center gap-2">
               <DietMark veg={product.is_veg} />
               <SpiceMeter level={product.spice_level} />
@@ -206,7 +241,7 @@ function ProductSheet({ product, editId, initial, onClose }: OpenArgs & { onClos
                 <button type="button" className="grid h-11 w-11 place-items-center" onClick={() => setQuantity((q) => Math.max(1, q - 1))} aria-label="Decrease quantity">
                   <Minus className="h-4 w-4" aria-hidden />
                 </button>
-                <output className="w-7 text-center font-bold" aria-live="polite">
+                <output key={quantity} className="w-7 animate-bump text-center font-bold" aria-live="polite">
                   {quantity}
                 </output>
                 <button type="button" className="grid h-11 w-11 place-items-center" onClick={() => setQuantity((q) => Math.min(20, q + 1))} aria-label="Increase quantity">

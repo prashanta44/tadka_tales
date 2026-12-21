@@ -7,6 +7,7 @@ import { SignatureDishes } from "./signature";
 import { IngredientStory } from "./ingredient-story";
 import { BuildMeal } from "./build-meal";
 import { BrandStory, HowItWorks, MascotBand, Offers } from "./sections";
+import { HomeMotion } from "@/components/motion/home-motion";
 
 /** Renders enabled homepage blocks in their configured order. */
 export async function HomeSections({ blocks }: { blocks: Block[] }) {
@@ -54,5 +55,10 @@ export async function HomeSections({ blocks }: { blocks: Block[] }) {
       }
     }),
   );
-  return <>{out}</>;
+  return (
+    <>
+      {out}
+      <HomeMotion />
+    </>
+  );
 }

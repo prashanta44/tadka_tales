@@ -76,6 +76,11 @@ export const DISH_PRESETS: Record<string, Spec> = {
 
 export const ART_KEYS = Object.keys(DISH_PRESETS);
 
+// Server (Node) and browser V8 can differ in the last bit of Math.cos/sin, which caused hydration
+// mismatches in SVG attributes. Rounding the trig result makes both sides compute identical numbers.
+const cos = (a: number) => Math.round(Math.cos(a) * 1e9) / 1e9;
+const sin = (a: number) => Math.round(Math.sin(a) * 1e9) / 1e9;
+
 // Deterministic pseudo-random numbers so server and client render identical SVG.
 function rng(seed: string) {
   let h = 2166136261;
@@ -130,7 +135,7 @@ function Specks({ seed, n, cx, cy, spread, color, size = 1.6 }: { seed: string; 
       {Array.from({ length: n }, (_, i) => {
         const a = rand() * Math.PI * 2;
         const d = Math.sqrt(rand()) * spread;
-        return <circle key={i} cx={cx + Math.cos(a) * d} cy={cy + Math.sin(a) * d} r={size * (0.6 + rand() * 0.8)} />;
+        return <circle key={i} cx={cx + cos(a) * d} cy={cy + sin(a) * d} r={size * (0.6 + rand() * 0.8)} />;
       })}
     </g>
   );
@@ -143,10 +148,10 @@ function Grains({ seed, n, cx, cy, spread, color }: { seed: string; n: number; c
       {Array.from({ length: n }, (_, i) => {
         const a = rand() * Math.PI * 2;
         const d = Math.sqrt(rand()) * spread;
-        const x = cx + Math.cos(a) * d;
-        const y = cy + Math.sin(a) * d;
+        const x = cx + cos(a) * d;
+        const y = cy + sin(a) * d;
         const t = rand() * Math.PI;
-        return <line key={i} x1={x} y1={y} x2={x + Math.cos(t) * 5} y2={y + Math.sin(t) * 5} />;
+        return <line key={i} x1={x} y1={y} x2={x + cos(t) * 5} y2={y + sin(t) * 5} />;
       })}
     </g>
   );
@@ -177,8 +182,8 @@ function Curry({ s, seed }: { s: Spec; seed: string }) {
           return (
             <ellipse
               key={i}
-              cx={100 + Math.cos(a) * d}
-              cy={100 + Math.sin(a) * d}
+              cx={100 + cos(a) * d}
+              cy={100 + sin(a) * d}
               rx={9 + rand() * 4}
               ry={7 + rand() * 3}
               fill={s.accent}
@@ -350,7 +355,7 @@ function Biryani({ s, seed }: { s: Spec; seed: string }) {
       {Array.from({ length: 5 }, (_, i) => {
         const a = rand() * Math.PI * 2;
         const d = 18 + rand() * 30;
-        return <ellipse key={i} cx={100 + Math.cos(a) * d} cy={100 + Math.sin(a) * d} rx="11" ry="8" fill={s.accent} transform={`rotate(${rand() * 180} ${100 + Math.cos(a) * d} ${100 + Math.sin(a) * d})`} />;
+        return <ellipse key={i} cx={100 + cos(a) * d} cy={100 + sin(a) * d} rx="11" ry="8" fill={s.accent} transform={`rotate(${rand() * 180} ${100 + cos(a) * d} ${100 + sin(a) * d})`} />;
       })}
       <Specks seed={seed + "o"} n={22} cx={100} cy={100} spread={60} color="#8A4A1C" size={2.4} />
       <CurryLeaves seed={seed + "m"} cx={100} cy={100} spread={40} n={6} />
@@ -507,8 +512,14 @@ function render(spec: Spec, seed: string) {
 export function DishArt({ art, className, title }: { art: string | null | undefined; className?: string; title?: string }) {
   const key = art && DISH_PRESETS[art] ? art : "north-indian-thali";
   return (
-    <svg viewBox="0 0 200 200" className={className} role={title ? "img" : undefined} aria-hidden={title ? undefined : true} aria-label={title}>
+    <svg viewBox="0 0 200 200" data-dish-img="" className={className} role={title ? "img" : undefined} aria-hidden={title ? undefined : true} aria-label={title}>
       {render(DISH_PRESETS[key], key)}
     </svg>
   );
+}
+
+/** Whether a dish is served hot, so steam belongs on it (drinks and desserts get none). */
+export function isHotDish(art: string | null | undefined) {
+  const kind = art ? DISH_PRESETS[art]?.kind : undefined;
+  return kind !== undefined && kind !== "glass" && kind !== "dessert";
 }

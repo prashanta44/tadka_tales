@@ -5,6 +5,7 @@ import { CartDrawer, StickyCartBar } from "@/components/cart/cart-drawer";
 import { ProductSheetProvider } from "@/components/food/product-sheet";
 import { getBlock, getSettings } from "@/lib/data/site";
 import { kitchenState } from "@/lib/hours";
+import { PointerFx } from "@/components/motion/pointer-fx";
 
 export default async function StorefrontLayout({ children }: { children: React.ReactNode }) {
   const [settings, footer] = await Promise.all([getSettings(), getBlock("global.footer")]);
@@ -26,13 +27,14 @@ export default async function StorefrontLayout({ children }: { children: React.R
             {kitchen.message} You can still browse the menu.
           </p>
         )}
-        <main id="main" className="flex-1">
+        <main id="main" className="flex-1 overflow-x-clip">
           {children}
         </main>
         <Footer settings={settings} footer={footer?.data ?? null} />
       </div>
       <CartDrawer />
       <StickyCartBar />
+      <PointerFx />
     </ProductSheetProvider>
   );
 }

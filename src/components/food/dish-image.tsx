@@ -19,7 +19,7 @@ export function DishImage({
 }) {
   if (imageUrl) {
     return (
-      <div className={`relative ${className}`}>
+      <div data-dish-img="" className={`relative ${className}`}>
         <Image src={imageUrl} alt={alt} fill sizes={sizes} priority={priority} className="object-contain" />
       </div>
     );

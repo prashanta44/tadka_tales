@@ -55,7 +55,7 @@ export function BuildMeal({
   return (
     <section aria-labelledby="build-title" className="bg-cream py-16 md:py-24">
       <div className="mx-auto grid max-w-[1440px] gap-10 px-4 md:grid-cols-12 md:px-8">
-        <div className="md:col-span-7">
+        <div className="min-w-0 md:col-span-7">
           <h2 id="build-title" className="text-[length:var(--text-giant)] [font-variation-settings:'wdth'_75]">
             {title}
           </h2>
@@ -63,7 +63,7 @@ export function BuildMeal({
 
           <div className="mt-8 space-y-7">
             {combo.slots.map((slot, n) => (
-              <fieldset key={slot.slot}>
+              <fieldset key={slot.slot} className="min-w-0">
                 <legend className="flex items-baseline gap-3 font-display text-2xl font-bold">
                   <span className="grid h-8 w-8 place-items-center rounded-full bg-charcoal font-sans text-base text-cream" aria-hidden>
                     {n + 1}
@@ -78,7 +78,7 @@ export function BuildMeal({
                     return (
                       <label
                         key={id}
-                        className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-full border-2 py-1.5 pl-1.5 pr-4 transition-colors ${
+                        className={`relative flex shrink-0 cursor-pointer items-center gap-2 rounded-full border-2 py-1.5 pl-1.5 pr-4 transition-colors ${
                           on ? "border-charcoal bg-turmeric" : "border-charcoal/25 hover:border-charcoal"
                         } ${!p.is_available ? "cursor-not-allowed opacity-45" : ""}`}
                       >
@@ -103,7 +103,7 @@ export function BuildMeal({
           </div>
         </div>
 
-        <div className="md:col-span-5">
+        <div className="min-w-0 md:col-span-5">
           <div className="sticky top-24">
             <div className="relative mx-auto aspect-square w-full max-w-[440px]" aria-hidden>
               <div className="absolute inset-0 rounded-full bg-steel shadow-[0_10px_0_0_#B8B0A1]" />

@@ -45,7 +45,8 @@ export function Mascot({
           <path d="M86 72 C 98 66, 104 56, 102 48" stroke="#211B17" strokeWidth="4" fill="none" strokeLinecap="round" />
         </>
       )}
-      {/* face */}
+      {/* face (eyes grouped so an interactive wrapper can make them follow the pointer) */}
+      <g className="mascot-eyes">
       {mood === "sleepy" ? (
         <>
           <path d="M44 66 q 5 4 10 0" stroke="#211B17" strokeWidth="3.5" fill="none" strokeLinecap="round" />
@@ -64,6 +65,7 @@ export function Mascot({
           <circle cx="70.5" cy="60" r="1.6" fill="#fff" />
         </>
       )}
+      </g>
       <ellipse cx="42" cy="76" rx="5" ry="3" fill="#F2B632" opacity="0.7" />
       <ellipse cx="78" cy="73" rx="5" ry="3" fill="#F2B632" opacity="0.7" />
       {mood === "surprised" ? (

@@ -2,6 +2,7 @@
 
 import { Plus } from "lucide-react";
 import { cart } from "@/components/cart/cart-store";
+import { findDishImage, flyToCart } from "@/components/motion/fly-to-cart";
 import type { ProductWithModifiers } from "@/types/domain";
 import { useProductSheet } from "./product-sheet";
 
@@ -28,11 +29,15 @@ export function AddToCart({
       type="button"
       className={className}
       aria-label={`${label} ${product.name}`}
-      onClick={() => {
-        if (product.modifier_groups.length > 0) return sheet.open({ product });
+      onClick={(e) => {
+        const img = findDishImage(e.currentTarget);
+        if (product.modifier_groups.length > 0) return sheet.open({ product, from: img?.getBoundingClientRect() });
+        // The cart drawer opens once the dish has landed in the cart button, so the flight is seen.
+        const flew = flyToCart(img, cart.open);
         cart.add(
           { kind: "product", productId: product.id, quantity: 1, optionIds: [] },
           { name: product.name, art: product.art, imageUrl: product.image_url, isVeg: product.is_veg, summary: "", slug: product.slug },
+          !flew,
         );
       }}
     >
@@ -42,11 +47,17 @@ export function AddToCart({
   );
 }
 
-/** Makes a whole dish tile open the sheet. */
+/** Makes a whole dish tile open the sheet; the tile's picture morphs into the sheet's. */
 export function OpenDish({ product, children, className = "" }: { product: ProductWithModifiers; children: React.ReactNode; className?: string }) {
   const sheet = useProductSheet();
   return (
-    <button type="button" className={className} onClick={() => sheet.open({ product })} aria-label={`See ${product.name}`}>
+    <button
+      type="button"
+      className={className}
+      data-cursor="Open"
+      onClick={(e) => sheet.open({ product, from: e.currentTarget.querySelector("[data-dish-img]")?.getBoundingClientRect() })}
+      aria-label={`See ${product.name}`}
+    >
       {children}
     </button>
   );

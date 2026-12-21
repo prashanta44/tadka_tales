@@ -202,7 +202,72 @@
 .motion [data-reveal="fade"] { opacity: 0; animation: reveal-fallback 0.01s 1.6s forwards; }
 .motion.gsap-ready [data-reveal] { animation: none; }
 
+/* ---- Motion layer ------------------------------------------------------------------------- */
+
+/* Magnetic buttons: GSAP writes --mx/--my; `translate` composes with the hover/press transform. */
+.btn,
+[data-magnetic] {
+  translate: var(--mx, 0px) var(--my, 0px);
+}
+
+/* Steam over hot dishes: strokes that rise, draw and fade on a loop. */
+/* Only transform and opacity, so the browser can run the loop off the main thread. */
+@keyframes steam {
+  0% { opacity: 0; transform: translateY(14px) scaleY(0.8); }
+  35% { opacity: 0.55; }
+  100% { opacity: 0; transform: translateY(-18px) scaleY(1.15); }
+}
+.hero-steam path {
+  stroke-dasharray: 60 120;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: steam 3.4s ease-in-out infinite;
+}
+
+/* Cursor badge that names what a click will do over dishes (fine pointers only). */
+.cursor-badge {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: -2.25rem 0 0 -2.25rem;
+  border: 2px solid var(--color-charcoal);
+  border-radius: 999px;
+  background: var(--color-turmeric);
+  color: var(--color-charcoal);
+  font-weight: 800;
+  font-size: 0.875rem;
+  scale: 0;
+}
+
+/* Dish image morphs between the menu and a dish page (React <ViewTransition share="morph">). */
+::view-transition-group(.morph) {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: via-turn;
+}
+@keyframes via-turn {
+  50% { rotate: 14deg; }
+}
+
+/* SplitText wrappers inherit the line's colour. No will-change: GSAP promotes them only while
+   they move, and a permanent hint would keep every letter on its own GPU layer. */
+.hero-char,
+[data-split] .split-char {
+  display: inline-block;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .hero-steam { display: none; }
+  .cursor-badge { display: none; }
+
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

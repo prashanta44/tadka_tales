@@ -5,11 +5,14 @@
 | Skill | Used for |
 | --- | --- |
 | `frontend-design` | Art direction, chosen to avoid template looks: whole colour-field sections in the brand palette, Bricolage Grotesque (condensed display and UI) with Fraunces (editorial body), stacked left-aligned headlines, a menu-board layout with dotted leaders, sticker-style buttons, and one signature interaction (the masala-dosa exploded view). |
-| `gsap-react`, `gsap-scrolltrigger` (reference) | `useGSAP` scoping and cleanup, `contextSafe` handlers, `gsap.matchMedia` for reduced motion and breakpoints, the pinned and scrubbed ingredient timeline. |
+| `gsap-react`, `gsap-scrolltrigger` (reference) | `useGSAP` scoping and cleanup, `contextSafe` handlers, `gsap.matchMedia` for reduced motion and breakpoints, the pinned and scrubbed ingredient timeline, and the horizontal signature reel (`containerAnimation`). |
+| `gsap-plugins` (reference) | SplitText for kinetic headings, Flip for menu filtering, DrawSVG for the ordering route. |
+| `gsap-performance` (reference) | Batched reads before writes, no permanent `will-change`, and profiling that led to lazy scene setup and compositor-run loops. |
+| Next.js docs: view transitions (`node_modules/next/dist/docs/`) | The menu-to-dish shared-element transition with React's `<ViewTransition>`. |
 | `security-and-hardening` (reference) | The checklist behind the security model in ARCHITECTURE.md. |
 | `webapp-testing` (reference) | Structure of the Playwright suite. |
 
-Skill instructions were read before use. No third-party skill scripts were run, `npx skills add` was not used, and no environment variables or project data were passed to any skill. One skill named in the brief, "impeccable", is not installed and was not used.
+Skill instructions were read before use. No third-party skill scripts were run, and no environment variables or project data were passed to any skill. `npx skills add vercel-labs/agent-skills` was run at the owner's request and installed Vercel's skills into `.claude/skills/`; none of them was needed for the motion work. One skill named in the brief, "impeccable", is not installed and was not used.
 
 ## Reference sites
 

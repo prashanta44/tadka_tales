@@ -11,6 +11,7 @@ import { formatPaise } from "@/lib/money";
 import { cart, cartCount, useCart, type CartItem } from "./cart-store";
 import { useQuote } from "./use-quote";
 import type { Quote } from "@/lib/pricing";
+import { gsap, reducedMotion } from "@/components/motion/gsap";
 
 export function CartDrawer() {
   const state = useCart();
@@ -25,6 +26,14 @@ export function CartDrawer() {
     if (state.drawerOpen && !d.open) {
       d.showModal();
       document.body.style.overflow = "hidden";
+      // Lines follow the drawer in, one after another, with the summary settling last.
+      if (!reducedMotion()) {
+        gsap.fromTo(
+          d.querySelectorAll(".cart-line, .cart-foot"),
+          { x: 56, autoAlpha: 0 },
+          { x: 0, autoAlpha: 1, duration: 0.5, ease: "power3.out", stagger: 0.05, delay: 0.12, clearProps: "transform,opacity,visibility" },
+        );
+      }
     } else if (!state.drawerOpen && d.open) {
       d.close();
     }
@@ -74,8 +83,10 @@ export function CartDrawer() {
                 <CartLine key={item.id} item={item} priced={quote?.lines.find((l) => l.index === index)} quoteReady={Boolean(quote)} />
               ))}
             </ul>
-            <CartSummary quote={quote} loading={loading} error={error} />
-            <div className="border-t-2 border-charcoal px-5 pb-5 pt-3">
+            <div className="cart-foot">
+              <CartSummary quote={quote} loading={loading} error={error} />
+            </div>
+            <div className="cart-foot border-t-2 border-charcoal px-5 pb-5 pt-3">
               {blocking.map((i) => (
                 <p key={i.code + (i.lineIndex ?? "")} className="field-error mb-2 mt-0" role="status">
                   {i.message}
@@ -99,9 +110,24 @@ export function CartDrawer() {
 
 function CartLine({ item, priced, quoteReady }: { item: CartItem; priced?: Quote["lines"][number]; quoteReady: boolean }) {
   const sheet = useProductSheet();
+  const row = useRef<HTMLLIElement>(null);
   const q = item.input.quantity;
+  // The line slides out and the list closes the gap before the item actually leaves the cart.
+  const remove = () => {
+    if (reducedMotion() || !row.current) return cart.remove(item.id);
+    gsap.to(row.current, {
+      x: 80,
+      autoAlpha: 0,
+      height: 0,
+      paddingTop: 0,
+      paddingBottom: 0,
+      duration: 0.38,
+      ease: "power2.in",
+      onComplete: () => cart.remove(item.id),
+    });
+  };
   return (
-    <li className="flex gap-3 py-4">
+    <li ref={row} className="cart-line flex gap-3 overflow-hidden py-4">
       <DishImage imageUrl={item.display.imageUrl} art={item.display.art} alt="" className="h-16 w-16 shrink-0" sizes="64px" />
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-2">
@@ -113,7 +139,7 @@ function CartLine({ item, priced, quoteReady }: { item: CartItem; priced?: Quote
         {quoteReady && !priced && <p className="mt-1 text-sm font-semibold text-chilli-deep">This item can&apos;t be ordered right now. Remove it to continue.</p>}
         <div className="mt-2 flex items-center gap-1">
           <div className="flex items-center rounded-full border-2 border-charcoal" role="group" aria-label={`Quantity of ${item.display.name}`}>
-            <button type="button" className="grid h-9 w-9 place-items-center" onClick={() => cart.setQuantity(item.id, q - 1)} aria-label={q === 1 ? `Remove ${item.display.name}` : "Decrease quantity"}>
+            <button type="button" className="grid h-9 w-9 place-items-center" onClick={() => (q === 1 ? remove() : cart.setQuantity(item.id, q - 1))} aria-label={q === 1 ? `Remove ${item.display.name}` : "Decrease quantity"}>
               <Minus className="h-3.5 w-3.5" aria-hidden />
             </button>
             <span key={q} className="w-6 animate-bump text-center text-sm font-bold" aria-live="polite">
@@ -136,7 +162,7 @@ function CartLine({ item, priced, quoteReady }: { item: CartItem; priced?: Quote
               <Pencil className="h-4 w-4" aria-hidden />
             </button>
           )}
-          <button type="button" className="grid h-9 w-9 place-items-center rounded-full hover:bg-cream-deep" aria-label={`Remove ${item.display.name}`} onClick={() => cart.remove(item.id)}>
+          <button type="button" className="grid h-9 w-9 place-items-center rounded-full hover:bg-cream-deep" aria-label={`Remove ${item.display.name}`} onClick={remove}>
             <Trash2 className="h-4 w-4" aria-hidden />
           </button>
         </div>

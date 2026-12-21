@@ -74,6 +74,7 @@ export function Header({ brandName, kitchen }: { brandName: string; kitchen: { o
             <button
               type="button"
               onClick={() => cart.open()}
+              data-cart-target=""
               className="relative grid h-11 w-11 place-items-center rounded-full hover:bg-cream-deep"
               aria-label={`Open cart, ${count} ${count === 1 ? "item" : "items"}`}
             >

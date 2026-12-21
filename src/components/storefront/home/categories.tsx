@@ -6,7 +6,7 @@ const TONES = ["bg-turmeric", "bg-chilli text-cream", "bg-leaf text-cream", "bg-
 
 export function CategoryStrip({ title, categories }: { title: string; categories: Category[] }) {
   return (
-    <section aria-labelledby="cat-title" className="py-14 md:py-20">
+    <section aria-labelledby="cat-title" className="overflow-x-clip py-14 md:py-20">
       <div className="mx-auto max-w-[1440px] px-4 md:px-8">
         <div className="flex items-end justify-between gap-4">
           <h2 id="cat-title" className="text-[length:var(--text-big)]">
@@ -17,7 +17,7 @@ export function CategoryStrip({ title, categories }: { title: string; categories
           </Link>
         </div>
       </div>
-      <ul className="scroll-snap-x mt-8 flex gap-4 overflow-x-auto px-4 pb-4 md:px-8 lg:mx-auto lg:grid lg:max-w-[1440px] lg:grid-cols-7 lg:overflow-visible">
+      <ul data-roll className="scroll-snap-x mt-8 flex gap-4 overflow-x-auto px-4 pb-4 md:px-8 lg:mx-auto lg:grid lg:max-w-[1440px] lg:grid-cols-7 lg:overflow-visible">
         {categories.map((c, i) => (
           <li key={c.id} className="w-[38vw] max-w-44 shrink-0 sm:w-40 lg:w-auto lg:max-w-none">
             <Link href={`/menu?category=${c.slug}`} className="group block text-center">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -55,7 +56,10 @@ export default async function ProductPage({ params }: PageProps<"/menu/[slug]">)
             </Link>
           </div>
           <div className="md:col-span-6">
-            <DishImage imageUrl={p.image_url} art={p.art} alt={p.image_alt || p.name} className="mx-auto aspect-square w-full max-w-[560px]" sizes="(max-width: 768px) 100vw, 560px" priority />
+            {/* Shares its name with the menu row's picture, so the plate morphs across the navigation. */}
+            <ViewTransition name={`dish-${p.slug}`} share="morph" default="none">
+              <DishImage imageUrl={p.image_url} art={p.art} alt={p.image_alt || p.name} className="mx-auto aspect-square w-full max-w-[560px]" sizes="(max-width: 768px) 100vw, 560px" priority />
+            </ViewTransition>
           </div>
           <div className="md:col-span-6">
             <p className="flex flex-wrap items-center gap-2 font-semibold">
@@ -115,7 +119,9 @@ export default async function ProductPage({ params }: PageProps<"/menu/[slug]">)
               {related.map((r) => (
                 <li key={r.id} className="group">
                   <Link href={`/menu/${r.slug}`} className="block">
-                    <DishImage imageUrl={r.image_url} art={r.art} alt={r.image_alt || r.name} className="mx-auto aspect-square w-3/4 transition-transform duration-500 group-hover:rotate-12" sizes="300px" />
+                    <ViewTransition name={`dish-${r.slug}`} share="morph" default="none">
+                      <DishImage imageUrl={r.image_url} art={r.art} alt={r.image_alt || r.name} className="mx-auto aspect-square w-3/4 transition-transform duration-500 group-hover:rotate-12" sizes="300px" />
+                    </ViewTransition>
                     <p className="mt-3 font-display text-2xl font-bold group-hover:text-chilli">{r.name}</p>
                   </Link>
                   <div className="mt-1 flex items-center justify-between">
